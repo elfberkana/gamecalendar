@@ -2,12 +2,16 @@ package com.example.gamecalendar;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 @SpringBootApplication
-public class GamecalendarApplication {
-
-	public static void main(String[] args) {
-		SpringApplication.run(GamecalendarApplication.class, args);
-	}
-
+@EnableJpaAuditing
+@ConfigurationPropertiesScan
+@EnableAsync
+public class GameCalendarApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(GameCalendarApplication.class, args);
+    }
 }
