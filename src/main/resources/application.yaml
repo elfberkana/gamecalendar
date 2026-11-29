@@ -1,6 +1,6 @@
 spring:
   application:
-    name: gamecalendar
+    name: game-calendar
   datasource:
     url: jdbc:postgresql://localhost:5433/gamecalendar
     username: gamecalendar

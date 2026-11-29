@@ -39,7 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 var authorities = roles == null ? List.<SimpleGrantedAuthority>of()
                         : roles.stream().map(SimpleGrantedAuthority::new).toList();
 
-                UserPrincipal principal = /* см. ниже: строим без пароля */ null;
+                // UserPrincipal principal = /* см. ниже: строим без пароля */ null;
                 // Для фильтра достаточно имени и id — пароль не нужен:
                 var auth = new UsernamePasswordAuthenticationToken(
                         claims.getSubject(), null, authorities);
