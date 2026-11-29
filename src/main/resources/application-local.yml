@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/gamecalendar
+    url: jdbc:postgresql://localhost:5433/gamecalendar
 logging:
   level:
     org.hibernate.SQL: DEBUG

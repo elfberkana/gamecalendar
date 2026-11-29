@@ -2,11 +2,11 @@ spring:
   application:
     name: gamecalendar
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/gamecalendar}
-    username: ${DB_USER:gamecalendar}
-    password: ${DB_PASSWORD:gamecalendar}
-    hikari:
-      maximum-pool-size: 10
+    url: jdbc:postgresql://localhost:5433/gamecalendar
+    username: gamecalendar
+    password: gamecalendar
+    #hikari:
+      #maximum-pool-size: 10
   jpa:
     hibernate:
       ddl-auto: validate   # схемой управляет Flyway, не Hibernate
@@ -20,9 +20,6 @@ spring:
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: false
-  jackson:
-    serialization:
-      write-dates-as-timestamps: false
 
 server:
   port: 8080
