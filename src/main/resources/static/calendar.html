@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Calendar — Календарь</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+    <h1>🎮 Game Calendar</h1>
+    <nav>
+        <a href="/index.html">Вход</a>
+        <a href="/calendar.html" class="active">Календарь</a>
+        <a href="/events.html">Ивенты</a>
+        <a href="/rewards.html">Награды</a>
+        <a href="#" id="logout-link">Выйти</a>
+    </nav>
+</header>
+
+<main>
+    <div id="msg" style="display:none"></div>
+
+    <div class="card">
+        <div class="calendar-toolbar">
+            <button id="prev-btn" type="button">← Назад</button>
+            <h2 id="month-label">Месяц</h2>
+            <button id="next-btn" type="button">Вперёд →</button>
+        </div>
+
+        <div class="calendar-grid" id="calendar-grid">
+            <!-- генерируется в JS -->
+        </div>
+
+        <p class="muted" style="margin-top:1rem">
+            Бейджи ивентов окрашены по типу: <span style="color:#f87171">RAID</span>,
+            <span style="color:#fbbf24">PVP</span>,
+            <span style="color:#a78bfa">SEASONAL</span>,
+            <span style="color:#94a3b8">OTHER</span>.
+            Время отображается в вашем часовом поясе.
+        </p>
+    </div>
+</main>
+
+<script src="/js/api.js"></script>
+<script src="/js/calendar.js"></script>
+</body>
+</html>

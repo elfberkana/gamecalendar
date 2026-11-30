@@ -118,3 +118,96 @@ th { color: #94b8a6; font-weight: 500; }
 .row > * { flex: 1; }
 
 .muted { color: #648b7b; font-size: 0.85rem; }
+
+/* === Календарь === */
+.calendar-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.calendar-toolbar h2 { margin: 0; }
+.calendar-toolbar .nav-buttons { display: flex; gap: 0.5rem; }
+.calendar-toolbar button {
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    background: #33554b;
+    border: 1px solid #335544;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.calendar-grid .weekday {
+    background: #1e3b2e;
+    padding: 0.5rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #94b8b0;
+    font-weight: 600;
+}
+
+.calendar-day {
+    background: #0f2a25;
+    min-height: 110px;
+    padding: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.8rem;
+}
+.calendar-day.other-month {
+    background: #0b2018;
+    color: #476962;
+}
+.calendar-day.today {
+    outline: 2px solid #38f8b2;
+    outline-offset: -2px;
+}
+.calendar-day .day-number {
+    font-weight: 600;
+    color: #cbe1d6;
+    align-self: flex-start;
+}
+.calendar-day.other-month .day-number { color: #47695a; }
+.calendar-day.today .day-number {
+    background: #38f8a8;
+    color: #0f2a1d;
+    border-radius: 4px;
+    padding: 0 0.35rem;
+}
+
+.event-chip {
+    background: #1e5f40;
+    border-left: 3px solid #38f8b5;
+    padding: 0.15rem 0.35rem;
+    border-radius: 3px;
+    font-size: 0.72rem;
+    color: #e0fef1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: default;
+}
+.event-chip[data-type="RAID"]      { border-left-color: #f87171; }
+.event-chip[data-type="PVP"]       { border-left-color: #fbbf24; }
+.event-chip[data-type="SEASONAL"]  { border-left-color: #a78bfa; }
+.event-chip[data-type="OTHER"]     { border-left-color: #94a3b8; }
+
+.reward-chip {
+    background: #14532d;
+    color: #bbf7d0;
+    border-radius: 3px;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.7rem;
+    align-self: flex-start;
+}
+.reward-chip.claimed {
+    background: #1e3b38;
+    color: #648b88;
+}
