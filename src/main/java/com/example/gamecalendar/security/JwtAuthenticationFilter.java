@@ -16,6 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -39,14 +40,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 var authorities = roles == null ? List.<SimpleGrantedAuthority>of()
                         : roles.stream().map(SimpleGrantedAuthority::new).toList();
 
-                // UserPrincipal principal = /* см. ниже: строим без пароля */ null;
-                // Для фильтра достаточно имени и id — пароль не нужен:
+                UUID userId = UUID.fromString(claims.get("uid", String.class));
+                String username = claims.getSubject();
+
+                UserPrincipal principal = UserPrincipal.fromClaims(userId, username, authorities);
+
                 var auth = new UsernamePasswordAuthenticationToken(
-                        claims.getSubject(), null, authorities);
+                        principal, null, authorities);
                 auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(auth);
             } catch (Exception ignored) {
-                // Невалидный токен → оставляем контекст пустым, дальше отработает 401
+                // Невалидный токен → контекст остаётся пустым, дальше отработает 401
             }
         }
         chain.doFilter(request, response);

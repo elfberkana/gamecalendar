@@ -38,6 +38,10 @@ public class UserPrincipal implements UserDetails {
         );
     }
 
+    public static UserPrincipal fromClaims(UUID id, String username, Collection<? extends GrantedAuthority> authorities) {
+        return new UserPrincipal(id, username, "", authorities, true);
+    }
+
     @Override public Collection<? extends GrantedAuthority> getAuthorities() { return authorities; }
     @Override public String getPassword() { return password; }
     @Override public String getUsername() { return username; }

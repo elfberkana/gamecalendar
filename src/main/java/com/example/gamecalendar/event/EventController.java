@@ -2,6 +2,7 @@ package com.example.gamecalendar.event;
 
 import com.example.gamecalendar.event.dto.CreateEventRequest;
 import com.example.gamecalendar.event.dto.EventResponse;
+import com.example.gamecalendar.security.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -44,11 +45,9 @@ public class EventController {
     }
 
     private UUID resolveOrganizerId(UserDetails principal) {
-        // Временная заглушка: реальный ID будет из UserPrincipal после AuthController.
-        // Пока используем стабильный UUID на основе username, чтобы проверка пересечений работала.
-        if (principal == null) {
-            throw new IllegalStateException("Authenticated user required");
+        if (principal instanceof UserPrincipal up) {
+            return up.getId();
         }
-        return UUID.nameUUIDFromBytes(principal.getUsername().getBytes());
+        throw new IllegalStateException("Authenticated UserPrincipal required");
     }
 }

@@ -2,6 +2,7 @@ package com.example.gamecalendar.reward;
 
 import com.example.gamecalendar.reward.dto.ClaimResponse;
 import com.example.gamecalendar.reward.dto.RewardStatusResponse;
+import com.example.gamecalendar.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -32,11 +33,9 @@ public class RewardController {
     }
 
     private UUID resolvePlayerId(UserDetails principal) {
-        if (principal == null) {
-            throw new IllegalStateException("Authenticated user required");
+        if (principal instanceof UserPrincipal up) {
+            return up.getId();
         }
-        // Временная заглушка, как и в EventController.
-        // После AuthController замените на ((UserPrincipal) principal).getId().
-        return UUID.nameUUIDFromBytes(principal.getUsername().getBytes());
+        throw new IllegalStateException("Authenticated UserPrincipal required");
     }
 }

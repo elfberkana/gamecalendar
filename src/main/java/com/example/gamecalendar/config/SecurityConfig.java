@@ -24,20 +24,30 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtFilter;
     
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleUnreadable(
+            org.springframework.http.converter.HttpMessageNotReadableException ex, WebRequest request) {
+        return ResponseEntity.badRequest().body(new ApiError(
+                Instant.now(), 400, "MALFORMED_JSON", ex.getMessage(),
+                request.getDescription(false).replace("uri=", ""), List.of()));
+    }
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // пересмотреть правило, есть сомнения в корректности
-                // .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**").permitAll()
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
+                // пересмотреть правила, есть сомнения в корректности
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                //.authorizeHttpRequests(auth -> auth
+                        //.requestMatchers("/api/auth/**").permitAll()
+                        //.requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        //.requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
+                        //.requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                        //.requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**").permitAll()
+                        //.requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        //.anyRequest().authenticated()
+                //)
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) ->
                                 response.sendError(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized"))
@@ -54,11 +64,11 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean
+    /* @Bean
     public UserDetailsService userDetailsService() {
         // Заглушка: JWT-аутентификация выполняется фильтром, но наличие этого бина отключает UserDetailsServiceAutoConfiguration
         return username -> {
             throw new UsernameNotFoundException("JWT-only authentication");
         };
-    }
+    } */
 }
