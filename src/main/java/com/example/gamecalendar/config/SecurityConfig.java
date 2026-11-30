@@ -23,14 +23,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtFilter;
-    
-    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
-    public ResponseEntity<ApiError> handleUnreadable(
-            org.springframework.http.converter.HttpMessageNotReadableException ex, WebRequest request) {
-        return ResponseEntity.badRequest().body(new ApiError(
-                Instant.now(), 400, "MALFORMED_JSON", ex.getMessage(),
-                request.getDescription(false).replace("uri=", ""), List.of()));
-    }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -38,23 +30,21 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // пересмотреть правила, есть сомнения в корректности
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-                //.authorizeHttpRequests(auth -> auth
-                        //.requestMatchers("/api/auth/**").permitAll()
-                        //.requestMatchers("/actuator/health", "/actuator/info").permitAll()
-                        //.requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
-                        //.requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
-                        //.requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**").permitAll()
-                        //.requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        //.anyRequest().authenticated()
-                //)
+                //.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**").permitAll()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .anyRequest().authenticated()
+                )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) ->
                                 response.sendError(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized"))
                 )
-                .addFilterBefore(jwtFilter, org.springframework.security.web.context.SecurityContextHolderFilter.class);
+                .addFilterBefore(jwtFilter, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
         var chain = http.build();
-        System.out.println(">>> SecurityFilterChain built");
+        // System.out.println(">>> SecurityFilterChain built");
         return chain;
         // return http.build();
     }

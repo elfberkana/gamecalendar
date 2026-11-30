@@ -45,12 +45,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 UserPrincipal principal = UserPrincipal.fromClaims(userId, username, authorities);
 
-                var auth = new UsernamePasswordAuthenticationToken(
-                        principal, null, authorities);
+                var auth = new UsernamePasswordAuthenticationToken(principal, null, authorities);
+
                 auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(auth);
-            } catch (Exception ignored) {
+            } catch (Exception e) {
                 // Невалидный токен → контекст остаётся пустым, дальше отработает 401
+                // System.out.println(">>> JWT parse failed: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
         chain.doFilter(request, response);
