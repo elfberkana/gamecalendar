@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Calendar — Награды</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+    <h1>🎮 Game Calendar</h1>
+    <nav>
+        <a href="/index.html">Вход</a>
+        <a href="/events.html">Ивенты</a>
+        <a href="/rewards.html" class="active">Награды</a>
+        <a href="#" id="logout-link">Выйти</a>
+    </nav>
+</header>
+
+<main>
+    <div id="msg" style="display:none"></div>
+
+    <div class="card">
+        <h2>Ежедневные награды</h2>
+        <p class="muted" id="game-date"></p>
+        <table id="rewards-table" style="display:none">
+            <thead>
+            <tr>
+                <th>Награда</th><th>Тип</th><th>Количество</th><th>Статус</th><th></th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</main>
+
+<script src="/js/api.js"></script>
+<script>
+    requireAuth();
+    document.getElementById("logout-link").addEventListener("click", (e) => {
+        e.preventDefault(); logout();
+    });
+
+    const msg = document.getElementById("msg");
+    function showError(t) { msg.className = "error"; msg.textContent = t; msg.style.display = "block"; }
+    function showSuccess(t) { msg.className = "success"; msg.textContent = t; msg.style.display = "block"; }
+    function clearMsg() { msg.style.display = "none"; }
+
+    async function loadStatus() {
+        clearMsg();
+        try {
+            const items = await apiFetch("/api/rewards/status");
+            const table = document.getElementById("rewards-table");
+            const tbody = table.querySelector("tbody");
+            tbody.innerHTML = "";
+            if (!items.length) {
+                document.getElementById("game-date").textContent = "Нет активных наград.";
+                table.style.display = "none";
+                return;
+            }
+            document.getElementById("game-date").textContent =
+                `Игровой день: ${items[0].gameDate} · следующий сброс: ${items[0].nextResetAt}`;
+            table.style.display = "table";
+            for (const r of items) {
+                const tr = document.createElement("tr");
+                const statusBadge = r.canClaim
+                    ? '<span class="badge badge-yes">Доступно</span>'
+                    : '<span class="badge badge-no">Получено</span>';
+                tr.innerHTML = `
+                    <td>${r.rewardKey}</td>
+                    <td>${r.rewardType}</td>
+                    <td>${r.amount}</td>
+                    <td>${statusBadge}</td>
+                    <td></td>
+                `;
+                if (r.canClaim) {
+                    const btn = document.createElement("button");
+                    btn.textContent = "Забрать";
+                    btn.addEventListener("click", () => claim(r.rewardKey, btn));
+                    tr.lastElementChild.appendChild(btn);
+                }
+                tbody.appendChild(tr);
+            }
+        } catch (e) {
+            showError("Не удалось загрузить награды: " + e.message);
+        }
+    }
+
+    async function claim(rewardKey, btn) {
+        btn.disabled = true;
+        clearMsg();
+        try {
+            const res = await apiFetch(`/api/rewards/${encodeURIComponent(rewardKey)}/claim`, {
+                method: "POST"
+            });
+            showSuccess(`Получено: ${res.rewardKey} ×${res.amount}`);
+            await loadStatus();
+        } catch (e) {
+            showError(e.message);
+            btn.disabled = false;
+        }
+    }
+
+    loadStatus();
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Calendar — Ивенты</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+    <h1>🎮 Game Calendar</h1>
+    <nav>
+        <a href="/index.html">Вход</a>
+        <a href="/events.html" class="active">Ивенты</a>
+        <a href="/rewards.html">Награды</a>
+        <a href="#" id="logout-link">Выйти</a>
+    </nav>
+</header>
+
+<main>
+    <div id="msg" style="display:none"></div>
+
+    <div class="card">
+        <h2>Создать ивент</h2>
+        <form id="create-form">
+            <div class="row">
+                <div>
+                    <label>Название</label>
+                    <input name="title" required maxlength="200">
+                </div>
+                <div>
+                    <label>Тип</label>
+                    <select name="eventType">
+                        <option value="RAID">RAID</option>
+                        <option value="PVP">PVP</option>
+                        <option value="SEASONAL">SEASONAL</option>
+                        <option value="OTHER">OTHER</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div>
+                    <label>Начало (UTC)</label>
+                    <input name="startTime" type="datetime-local" required>
+                </div>
+                <div>
+                    <label>Конец (UTC)</label>
+                    <input name="endTime" type="datetime-local" required>
+                </div>
+            </div>
+            <label>Часовой пояс для отображения</label>
+            <input name="timezone" value="Europe/Moscow" required>
+            <label>Описание</label>
+            <textarea name="description" rows="2"></textarea>
+            <button type="submit">Создать</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Ближайшие ивенты</h2>
+        <p class="muted" id="empty-hint" style="display:none">Пока нет ивентов.</p>
+        <table id="events-table" style="display:none">
+            <thead>
+            <tr>
+                <th>Название</th><th>Тип</th><th>Начало (UTC)</th><th>Конец (UTC)</th><th>Организатор</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</main>
+
+<script src="/js/api.js"></script>
+<script>
+    requireAuth();
+    document.getElementById("logout-link").addEventListener("click", (e) => {
+        e.preventDefault(); logout();
+    });
+
+    const msg = document.getElementById("msg");
+    function showError(t) { msg.className = "error"; msg.textContent = t; msg.style.display = "block"; }
+    function clearMsg() { msg.style.display = "none"; }
+
+    async function loadEvents() {
+        try {
+            const events = await apiFetch("/api/events");
+            const table = document.getElementById("events-table");
+            const hint = document.getElementById("empty-hint");
+            const tbody = table.querySelector("tbody");
+            tbody.innerHTML = "";
+            if (!events.length) {
+                table.style.display = "none";
+                hint.style.display = "block";
+                return;
+            }
+            table.style.display = "table";
+            hint.style.display = "none";
+            for (const e of events) {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${escapeHtml(e.title)}</td>
+                    <td>${e.eventType}</td>
+                    <td>${e.startTime}</td>
+                    <td>${e.endTime}</td>
+                    <td class="muted">${e.organizerId.slice(0, 8)}…</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        } catch (e) {
+            showError("Не удалось загрузить ивенты: " + e.message);
+        }
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+    }
+
+    document.getElementById("create-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearMsg();
+        const f = e.target;
+        const toIso = (local) => local ? new Date(local).toISOString() : null;
+        const body = {
+            title: f.title.value.trim(),
+            description: f.description.value.trim() || null,
+            startTime: toIso(f.startTime.value),
+            endTime: toIso(f.endTime.value),
+            timezone: f.timezone.value.trim(),
+            eventType: f.eventType.value
+        };
+        try {
+            await apiFetch("/api/events", { method: "POST", body: JSON.stringify(body) });
+            f.reset();
+            await loadEvents();
+        } catch (err) {
+            showError(err.message);
+        }
+    });
+
+    loadEvents();
+</script>
+</body>
+</html>

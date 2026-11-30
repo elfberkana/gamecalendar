@@ -32,6 +32,7 @@ public class SecurityConfig {
                 // пересмотреть правила, есть сомнения в корректности
                 //.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/", "/index.html", "/events.html", "/rewards.html", "/css/**", "/js/**", "/favicon.ico").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**").permitAll()
