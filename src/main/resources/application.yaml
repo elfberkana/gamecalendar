@@ -42,6 +42,7 @@ app:
     issuer: game-calendar
   reward:
     reset-timezone: Europe/Moscow   # пояс «сброса дня»
+    reset-hour: 5
 
 logging:
   level:
