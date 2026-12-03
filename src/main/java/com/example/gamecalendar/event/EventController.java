@@ -36,10 +36,6 @@ public class EventController {
     public EventResponse create(
             @Valid @RequestBody CreateEventRequest request,
             @AuthenticationPrincipal UserDetails principal) {
-        // На этапе 2 organizerId берём из JWT (subject = username),
-        // но пока UserRepository не используется для поиска, временно
-        // можно передавать фиктивный UUID или извлекать из токена позже.
-        // Для корректной работы нужен AuthController (следующий шаг).
         UUID organizerId = resolveOrganizerId(principal);
         return eventService.create(request, organizerId);
     }

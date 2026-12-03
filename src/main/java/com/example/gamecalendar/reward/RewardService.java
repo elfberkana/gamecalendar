@@ -59,8 +59,8 @@ public class RewardService {
                         "Reward not found or inactive: " + rewardKey,
                         HttpStatus.NOT_FOUND));
 
-        // Проверка «уже получал» — быстрая, но не атомарная.
-        // Финальная защита — UNIQUE-индекс в БД (см. ниже).
+        // Проверка «уже получал» — быстрая, но не атомарная
+        // Финальная защита — UNIQUE-индекс в БД
         if (claimRepository.existsByPlayerIdAndRewardConfigIdAndClaimDate(
                 playerId, cfg.getId(), gameDate)) {
             throw new BusinessException(
@@ -77,8 +77,8 @@ public class RewardService {
 
         try {
             PlayerRewardClaim saved = claimRepository.saveAndFlush(claim);
-            // Здесь в будущем — начисление награды (валюта, предмет).
-            // На этапе 3 только фиксируем факт клейма.
+            // Здесь в будущем — начисление награды (валюта, предмет)
+            // На этом этапе только фиксируем факт клейма
             return new ClaimResponse(
                     saved.getId(),
                     cfg.getRewardKey(),
@@ -89,7 +89,7 @@ public class RewardService {
             );
         } catch (DataIntegrityViolationException ex) {
             // Гонка: два параллельных запроса прошли проверку exists, но UNIQUE-индекс
-            // отклонил второй INSERT. Возвращаем 409, как и при обычном повторе.
+            // отклонил второй INSERT. Возвращаем 409, как и при обычном повторе
             throw new BusinessException(
                     "ALREADY_CLAIMED",
                     "Reward already claimed for this game date",
